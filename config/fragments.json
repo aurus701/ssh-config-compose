@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "identity_file": "~/.ssh/id_ed25519",
+    "server_alive_interval": 30
+  },
+  "hosts": [
+    {
+      "name": "bastion",
+      "order": 10,
+      "hostname": "bastion.internal",
+      "user": "ops",
+      "port": 2200
+    },
+    {
+      "name": "git",
+      "order": 20,
+      "hostname": "git.internal",
+      "user": "git",
+      "identity_file": "~/.ssh/id_git"
+    },
+    {
+      "name": "db-*",
+      "order": 30,
+      "hostname": "%h.db.internal",
+      "user": "dba",
+      "proxy_jump": "bastion"
+    }
+  ]
+}
