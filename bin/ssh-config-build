@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=../lib/compose.sh
+. "$ROOT_DIR/lib/compose.sh"
+
+usage() {
+  printf 'usage: ssh-config-build [-c fragments.json] [-o out] [--check]\n'
+}
+
+main() {
+  local config="$ROOT_DIR/config/fragments.json"
+  local out=""
+  local check_only=0
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -c)
+        config="$2"
+        shift 2
+        ;;
+      -o)
+        out="$2"
+        shift 2
+        ;;
+      --check)
+        check_only=1
+        shift
+        ;;
+      -h|--help)
+        usage
+        return 0
+        ;;
+      *)
+        printf 'unknown argument: %s\n' "$1" >&2
+        usage >&2
+        return 2
+        ;;
+    esac
+  done
+
+  if [ ! -f "$config" ]; then
+    printf 'missing fragment file: %s\n' "$config" >&2
+    return 2
+  fi
+
+  local rendered
+  rendered=$(compose_config "$config")
+
+  if [ "$check_only" -eq 1 ]; then
+    printf 'fragments ok\n'
+    return 0
+  fi
+
+  if [ -n "$out" ]; then
+    printf '%s\n' "$rendered" > "$out"
+    printf 'wrote %s\n' "$out"
+  else
+    printf '%s\n' "$rendered"
+  fi
+}
+
+main "$@"
